@@ -32,9 +32,12 @@ final class Browser {
                 driver = new ChromeDriver(options);
                 break;
             case "yandex":
-                options.setBinary(requiredFile("yandex.binary"));
+                options.setBinary(findFile("yandex.binary",
+                        under("LOCALAPPDATA", "Yandex/YandexBrowser/Application/browser.exe"),
+                        under("ProgramFiles", "Yandex/YandexBrowser/Application/browser.exe"),
+                        under("ProgramFiles(x86)", "Yandex/YandexBrowser/Application/browser.exe")));
                 ChromeDriverService service = new ChromeDriverService.Builder()
-                        .usingDriverExecutable(requiredFile("yandex.driver"))
+                        .usingDriverExecutable(findFile("yandex.driver", new File("drivers/yandexdriver.exe")))
                         .usingAnyFreePort()
                         .build();
                 driver = new ChromeDriver(service, options);
@@ -47,12 +50,25 @@ final class Browser {
         return driver;
     }
 
-    private static File requiredFile(String property) {
-        String path = System.getProperty(property, "");
-        File file = new File(path);
-        if (!file.isFile()) {
-            throw new IllegalArgumentException("Укажите путь к существующему файлу через -D" + property);
+    private static File under(String environmentVariable, String relativePath) {
+        String directory = System.getenv(environmentVariable);
+        return directory == null ? null : new File(directory, relativePath);
+    }
+
+    private static File findFile(String property, File... defaults) {
+        String configuredPath = System.getProperty(property);
+        if (configuredPath != null) {
+            File configured = new File(configuredPath);
+            if (configured.isFile()) {
+                return configured;
+            }
+            throw new IllegalArgumentException("Файл из -D" + property + " не найден: " + configured);
         }
-        return file;
+        for (File candidate : defaults) {
+            if (candidate != null && candidate.isFile()) {
+                return candidate;
+            }
+        }
+        throw new IllegalArgumentException("Укажите путь к существующему файлу через -D" + property);
     }
 }
