@@ -1,6 +1,7 @@
 package stellar.ui;
 
 import io.qameta.allure.Allure;
+import io.qameta.allure.Step;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Rule;
@@ -14,7 +15,6 @@ public abstract class UiTest {
             "https://stellarburgers.education-services.ru").replaceAll("/+$", "");
     ConstructorPage constructor;
     TestUser user;
-    boolean registrationAttempted;
     private WebDriver driver;
 
     @Rule
@@ -30,19 +30,19 @@ public abstract class UiTest {
     };
 
     @Before
+    @Step("Открыть конструктор")
     public void openApp() {
-        Allure.step("Открыть конструктор в " + Browser.NAME, () -> {
-            driver = Browser.start();
-            driver.get(BASE_URL);
-            constructor = new ConstructorPage(driver);
-        });
+        driver = Browser.start();
+        driver.get(BASE_URL);
+        constructor = new ConstructorPage(driver);
+        constructor.awaitGuestConstructor();
     }
 
     @After
     public void cleanUp() {
         try {
             if (user != null) {
-                Allure.step("Удалить тестового пользователя", () -> user.delete(registrationAttempted));
+                user.deleteIfRegistered();
             }
         } finally {
             if (driver != null) {

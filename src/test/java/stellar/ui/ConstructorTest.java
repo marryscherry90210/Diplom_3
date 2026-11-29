@@ -1,7 +1,8 @@
 package stellar.ui;
 
-import io.qameta.allure.Allure;
+import io.qameta.allure.Description;
 import io.qameta.allure.Epic;
+import io.qameta.allure.junit4.DisplayName;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.junit.runners.Parameterized;
@@ -24,15 +25,16 @@ public class ConstructorTest extends UiTest {
     }
 
     @Test
+    @DisplayName("Переключение раздела конструктора")
+    @Description("При переходе на вкладку ингредиентов выбранный раздел становится активным.")
     public void switchesIngredientCategory() {
-        Section start = target == Section.BUNS ? Section.SAUCES : Section.BUNS;
-        constructor.activeSection(Section.BUNS);
-        if (start != Section.BUNS) {
+        if (target.label().equals(constructor.currentSection())) {
+            Section start = target == Section.BUNS ? Section.SAUCES : Section.BUNS;
             constructor.select(start);
+            assertEquals(start.label(), constructor.activeSection(start));
         }
-        assertEquals(start.label(), constructor.activeSection(start));
 
-        Allure.step("Перейти к разделу «" + target.label() + "»", () -> constructor.select(target));
+        constructor.select(target);
         assertEquals(target.label(), constructor.activeSection(target));
     }
 }

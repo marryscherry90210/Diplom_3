@@ -1,5 +1,6 @@
 package stellar.ui;
 
+import org.openqa.selenium.PageLoadStrategy;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.chrome.ChromeDriverService;
@@ -32,6 +33,7 @@ final class Browser {
                 driver = new ChromeDriver(options);
                 break;
             case "yandex":
+                options.setPageLoadStrategy(PageLoadStrategy.EAGER);
                 options.setBinary(findFile("yandex.binary",
                         under("LOCALAPPDATA", "Yandex/YandexBrowser/Application/browser.exe"),
                         under("ProgramFiles", "Yandex/YandexBrowser/Application/browser.exe"),

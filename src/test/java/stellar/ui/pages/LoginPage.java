@@ -1,8 +1,10 @@
 package stellar.ui.pages;
 
+import io.qameta.allure.Step;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.support.ui.ExpectedConditions;
+import stellar.ui.TestUser;
 
 public final class LoginPage extends Page {
     private static final By TITLE = By.xpath("//h2[normalize-space()='Вход']");
@@ -16,23 +18,27 @@ public final class LoginPage extends Page {
         super(driver);
     }
 
+    @Step("Проверить, что открыта форма входа")
     public boolean isOpen() {
         wait.until(ExpectedConditions.urlMatches(".*/login/?$"));
         return visible(TITLE).isDisplayed();
     }
 
-    public ConstructorPage signIn(String email, String password) {
-        type(EMAIL, email);
-        type(PASSWORD, password);
+    @Step("Войти через форму")
+    public ConstructorPage signIn(TestUser user) {
+        type(EMAIL, user.email());
+        type(PASSWORD, user.password());
         click(SUBMIT);
         return new ConstructorPage(driver);
     }
 
+    @Step("Открыть регистрацию из формы входа")
     public RegistrationPage openRegistration() {
         click(REGISTER);
         return new RegistrationPage(driver);
     }
 
+    @Step("Открыть восстановление пароля")
     public RecoveryPage openRecovery() {
         click(RECOVERY);
         return new RecoveryPage(driver);

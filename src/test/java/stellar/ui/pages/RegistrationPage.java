@@ -1,7 +1,9 @@
 package stellar.ui.pages;
 
+import io.qameta.allure.Step;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
+import stellar.ui.TestUser;
 
 public final class RegistrationPage extends Page {
     private static final By NAME = By.xpath("//form//label[normalize-space()='Имя']/following-sibling::input");
@@ -15,13 +17,15 @@ public final class RegistrationPage extends Page {
         super(driver);
     }
 
-    public void submit(String name, String email, String password) {
-        type(NAME, name);
-        type(EMAIL, email);
-        type(PASSWORD, password);
+    @Step("Отправить форму регистрации")
+    public void submit(TestUser user) {
+        type(NAME, user.name());
+        type(EMAIL, user.email());
+        type(PASSWORD, user.password());
         click(SUBMIT);
     }
 
+    @Step("Открыть вход из формы регистрации")
     public LoginPage openLogin() {
         click(LOGIN);
         return new LoginPage(driver);
@@ -31,6 +35,7 @@ public final class RegistrationPage extends Page {
         return new LoginPage(driver);
     }
 
+    @Step("Прочитать сообщение об ошибке пароля")
     public String passwordError() {
         return visible(PASSWORD_ERROR).getText();
     }
