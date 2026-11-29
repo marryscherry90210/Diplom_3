@@ -26,7 +26,10 @@ public class ConstructorTest extends UiTest {
     @Test
     public void switchesIngredientCategory() {
         Section start = target == Section.BUNS ? Section.SAUCES : Section.BUNS;
-        constructor.select(start);
+        constructor.activeSection(Section.BUNS);
+        if (start != Section.BUNS) {
+            constructor.select(start);
+        }
         assertEquals(start.label(), constructor.activeSection(start));
 
         Allure.step("Перейти к разделу «" + target.label() + "»", () -> constructor.select(target));
